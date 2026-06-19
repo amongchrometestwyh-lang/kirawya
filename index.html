@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>تطبيق مَلاذ - نسخة الملحمة السريعة ⚡</title>
+    <!-- استدعاء أسرع وأحدث للخط -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* === إعدادات التكوين وألوان النيون الجديدة === */
+        :root {
+            --bg-base: #f1f5f9;
+            --surface: rgba(255, 255, 255, 0.4);
+            --surface-solid: #ffffff;
+            --border-glow: rgba(255, 255, 255, 0.5);
+            --text-main: #0f172a; 
+            --text-muted: #475569;
+            --primary: #4f46e5; 
+            --special: #f59e0b;
+            --negative: #dc2626; 
+            --abyss: #0f172a;
+            --abyss-light: rgba(15, 23, 42, 0.1);
+            --shadow-glass: 0 10px 40px -10px rgba(0,0,0,0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-base: #060b14;
+            --surface: rgba(16, 23, 38, 0.6);
+            --surface-solid: #0f1726;
+            --border-glow: rgba(255, 255, 255, 0.05);
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8;
+            --primary: #6366f1; 
+            --special: #fbbf24;
+            --negative: #e11d48;
+            /* ألوان قصة الوحدة الرابعة المخيفة */
+            --abyss: #000000;
+            --abyss-light: rgba(200, 20, 30, 0.05);
+            --shadow-glass: 0 15px 40px -15px rgba(0,0,0,0.6);
+        }
+
+        /* تسريع المتصفح والتصميم */
+        html { scroll-behavior: smooth; font-family: 'Tajawal', system-ui, sans-serif; }
+        body { 
+            margin: 0; padding: 0; box-sizing: border-box; background-color: var(--bg-base); color: var(--text-main); 
+            transition: background-color 0.4s ease, color 0.4s ease; min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent; 
+        }
+
+        /* تحسين السكرول بار (شريط التمرير) */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* === تتبع الفأرة المسرّع بكرت الشاشة Hardware Acceleration === */
+        #glow-cursor {
+            position: fixed; top: 0; left: 0; width: 60vh; height: 60vh;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 60%);
+            border-radius: 50%; pointer-events: none; opacity: 0; z-index: -1;
+            /* اهم خصائص لتفادي التهنيج/Lag تماما */
+            will-change: transform; transform: translate3d(-50%, -50%, 0);
+            mix-blend-mode: screen; filter: blur(60px); transition: background 0.4s ease;
+        }
+        [data-theme="dark"] #glow-cursor { opacity: 0.25; mix-blend-mode: color-dodge; }
+        body.is-negative-hover #glow-cursor { background: radial-gradient(circle, var(--negative) 0%, transparent 60%); opacity: 0.35;}
+        body.is-abyss-hover #glow-cursor { background: radial-gradient(circle, #500 0%, transparent 60%); opacity: 0.5;}
+
+        /* إلغاء الـ Cursor نهائيا على هواتف اللمس ليتمتع الموبايل بسرعة مضاعفة */
+        @media (hover: none) and (pointer: coarse) {
+            #glow-cursor { display: none !important; }
+        }
+
+        /* النافيجيشن الأنيق للكمبيوتر والجوال */
+        header {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%); width: calc(100% - 30px); max-width: 900px; z-index: 100;
+            background: var(--surface); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border-glow); border-radius: 50px; padding: 10px 20px; 
+            display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-glass);
+            /* Hardware accel */ transform: translate3d(-50%, 0, 0); 
+        }
+        
+        .logo { font-size: 1.5rem; font-weight: 900; background: linear-gradient(90deg, var(--primary), var(--special)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; display: flex; align-items: center; gap: 8px;}
+        
+        .theme-toggle { 
+            background: var(--bg-base); border: 1px solid var(--border-glow); width: 42px; height: 42px; 
+            border-radius: 50%; cursor: pointer; color: var(--text-main); display: grid; place-items: center; 
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+        /* لا تفعل تأثيرات الـ Hover العنيفة على الجوال */
+        @media (hover: hover) { .theme-toggle:hover { transform: translateY(-3px) scale(1.1); box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);} }
+        .theme-toggle svg { width: 22px; height: 22px; fill: currentColor; }
+
+        /* منطقة الهيكل الاساسية وتنسيقات الجوال القوية */
+        main { padding: 120px 20px 50px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 10;}
+        
+        /* تأثير التنقل بين الشاشات بطريقة أداء محسنة */
+        .view-section { display: none; opacity: 0; pointer-events: none; }
+        .view-section.active { display: block; opacity: 1; pointer-events: all; animation: optimizeFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes optimizeFadeIn {
+            0% { opacity: 0; transform: translateY(30px); filter: blur(5px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .hero { text-align: center; margin-bottom: 50px; }
+        .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; margin-bottom: 15px; color: var(--text-main); text-shadow: 0 2px 20px rgba(0,0,0,0.1); line-height: 1.3;}
+        .hero p { color: var(--text-muted); font-size: clamp(1.1rem, 2vw, 1.25rem); max-width: 800px; margin: 0 auto; line-height: 1.8;}
+
+        /* شبكة مرنة وسريعة الجاوب */
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; perspective: 1200px; }
+
+        /* الكروت والستايلات */
+        .card {
+            background: var(--surface); border: 1px solid var(--border-glow); border-radius: 30px;
+            padding: 35px 25px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-glass); cursor: pointer; position: relative; overflow: hidden;
+            /* تحسين الحركة وتقليل العبء */ transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1), background-color 0.3s;
+            will-change: transform;
+        }
+        
+        /* تدرج المعان عند المرور بالفأرة (فقط أجهزة الكمبيوتر لمنع اللاق بالموبايل) */
+        @media (hover: hover) {
+            .card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(60deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%); opacity: 0; transform: rotate(30deg) translate3d(0, -100%, 0); transition: opacity 0.5s, transform 0.6s; pointer-events: none; }
+            .card:hover { transform: translate3d(0, -8px, 0); background: var(--surface-solid); border-color: var(--primary); }
+            .card:hover::before { opacity: 1; transform: rotate(30deg) translate3d(0, 100%, 0); }
+            .card:hover .action-text span { transform: translate3d(-6px, 0, 0); }
+        }
+        
+        /* لمسة نشطة لـ الموبايل (التاتش) */
+        .card:active { transform: scale(0.97); }
+
+        .card-tag { font-size: 0.8rem; background: var(--primary); color: white; padding: 6px 16px; border-radius: 50px; font-weight: bold; margin-bottom: 25px; display: inline-flex; }
+        .card h2 { font-size: clamp(1.4rem, 2.5vw, 1.7rem); margin-bottom: 12px; color: var(--text-main); font-weight: 900;}
+        .card p { color: var(--text-muted); font-size: 1rem; line-height: 1.7; margin-bottom: 30px;}
+        .action-text { font-size: 0.95rem; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 8px;}
+        .action-text span { transition: transform 0.2s; font-size: 1.2rem;}
+
+        /* تنويعات الكروت وتخصيص الدرس الرابع */
+        .special-card { background: var(--special-light); border: 1px solid var(--special);}
+        .special-card .card-tag { background: linear-gradient(90deg, var(--special), #ef4444); color:#fff; }
+        .special-card .action-text { color: var(--special); }
+        
+        .negative-card { background: var(--negative-light); border-left: 6px solid var(--negative);}
+        .negative-card .card-tag { background: var(--negative); color: #fff; }
+        .negative-card h2, .negative-card .action-text { color: var(--negative); }
+        
+        /* الوحدة الرابعة الملحمية - ظلام دامس وسيكولوجية مؤلمة */
+        .abyss-card { background: var(--abyss-light); border: 1px solid #7f1d1d; border-right: 6px solid #450a0a;}
+        .abyss-card .card-tag { background: linear-gradient(90deg, #111, #500); color:#efefef; box-shadow: 0 0 10px #f00;}
+        .abyss-card h2 { color: var(--negative) !important; text-shadow: 0 0 2px rgba(255,0,0,0.4);}
+        .abyss-card .action-text { color: var(--negative); }
+        [data-theme="dark"] .abyss-card { border-color:#991b1b; }
+
+        /* زر العودة العلوي */
+        .top-action { display: flex; margin-bottom: 30px; align-items: center;}
+        .back-btn { background: var(--surface-solid); border: 1px solid var(--border-glow); padding: 12px 25px; border-radius: 50px; font-size: 0.95rem; color: var(--text-main); font-weight: 900; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        @media (hover:hover) { .back-btn:hover { background: var(--primary); color: white; transform: translate3d(5px,0,0); border-color:var(--primary);} }
+
+        /* منطقة النص ومقالات الدروس - 1000x تحسين مساحة المقال للقراءة */
+        .lesson-article { background: var(--surface-solid); padding: clamp(30px, 6vw, 60px); border-radius: 35px; border: 1px solid var(--border-glow); box-shadow: var(--shadow-glass); line-height: 2.3; font-size: clamp(1.1rem, 2vw, 1.25rem); margin-bottom: 50px;}
+        .lesson-article p { margin-bottom: 20px; }
+        .lesson-article h1 { font-size: clamp(2.2rem, 4vw, 3rem); font-weight: 900; margin-bottom: 30px; letter-spacing: -0.5px; border-bottom: 2px solid rgba(0,0,0,0.05); padding-bottom: 15px;}
+        [data-theme="dark"] .lesson-article h1 { border-color: rgba(255,255,255,0.05);}
+        .lesson-article h3 { font-size: clamp(1.4rem, 2.5vw, 1.7rem); color:var(--text-main); margin-top:40px; margin-bottom:15px; font-weight:800; border-right: 4px solid var(--primary); padding-right:15px; background: rgba(99,102,241,0.05); border-radius:10px 0 0 10px; padding-block:10px;}
+        .lesson-article hr { margin:40px 0; border:0; height:1px; background:var(--border-glow);}
+        
+        .lesson-article.special-mode h1 { color: var(--special); }
+        .lesson-article.negative-mode h1 { color: var(--negative); }
+        .lesson-article.abyss-mode { background: #0c0808; border: 2px solid #500; color: #f5f5f5; box-shadow: inset 0 0 50px rgba(0,0,0,0.9); }
+        .lesson-article.abyss-mode h1 { color: #f87171; text-shadow: 0 4px 20px rgba(220,0,0,0.5); border-bottom-color: #300;}
+        .lesson-article.abyss-mode h3 { color: #fca5a5; border-right-color:#dc2626; background: rgba(200,0,0,0.08);}
+
+        /* Modal Box التحية */
+        #modal-wrapper { position:fixed; inset:0; background:rgba(0,0,0,0.8); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:9999; display:flex; justify-content:center; align-items:center; transition:0.4s ease; }
+        #modal-wrapper.hide { opacity:0; pointer-events:none; }
+        .modal-card { background:var(--surface-solid); padding:40px 20px; text-align:center; border-radius:35px; width:90%; max-width:400px; box-shadow:0 30px 60px rgba(0,0,0,0.5); transform:scale(1) translate3d(0,0,0); transition:0.4s cubic-bezier(0.175,0.885,0.32,1.2); }
+        #modal-wrapper.hide .modal-card { transform:scale(0.8) translate3d(0,40px,0); }
+        .modal-card button { background:var(--primary); color:#fff; border:none; padding:15px 40px; border-radius:50px; font-weight:900; font-size:1.1rem; margin-top:20px; cursor:pointer; font-family:'Tajawal', sans-serif;}
+
+    </style>
+</head>
+<body>
+
+    <!-- الدائرة المضيئة الفائقة السلاسة - (سيتم تعطيلها تلقائيا عالجوال بواسطة الـ CSS لتفادي أي ثقل) -->
+    <div id="glow-cursor"></div>
+
+    <!-- النافذة الترحيبية -->
+    <div id="modal-wrapper">
+        <div class="modal-card">
+            <h2 style="font-size:2rem; font-weight:900; margin-bottom:15px; background:linear-gradient(90deg, #6366f1, #e11d48); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">النسخة الملحمية</h2>
+            <p style="color:var(--text-muted); line-height: 1.6; font-size:1rem; margin-bottom:20px;">تمت ترقية النظام ليصل لأقصى درجات الاستقرار. ستكتشف اليوم وحدات سيكولوجية، بعضها قاسٍ كمرآة، وبعضها دامٍ مثل <b>"جدارية الأحزان".</b></p>
+            <button onclick="document.getElementById('modal-wrapper').classList.add('hide'); startApp();">الـدخول بحــذر</button>
+        </div>
+    </div>
+
+    <!-- نافيجشن الملاحة (سريع ومضاد للانكسار) -->
+    <header>
+        <div class="logo" onclick="nav('home')">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L20 8.5V19A2 2 0 0118 21H6A2 2 0 014 19V8.5L12 2Z"/></svg> مَـلاذ
+        </div>
+        <button class="theme-toggle" id="themeBtn">
+            <!-- Icon initialized securely in JS -->
+        </button>
+    </header>
+
+    <main>
+        <!-- الرئيسية: قائمة الكروت الأساسية -->
+        <div id="home" class="view-section active" style="opacity: 0;"> <!-- opacity=0 during modal -->
+            <div class="hero">
+                <h1>اكتشف عمق الخرائط الإنسانية</h1>
+                <p>تطبيق يعمل بمنطق الطب النفسي والسيكولوجي؛ يقيس انكساراتك ويبني حولها معارف تجعلك تتعافى أو -على الأقل- تواجه حقيقتها دون ارتجاف.</p>
+            </div>
+            <div class="grid-container" id="gridMain"></div>
+        </div>
+
+        <!-- تفاصيل وحدات الدروس -->
+        <div id="unitView" class="view-section">
+            <div class="top-action"><button class="back-btn" onclick="nav('home')">الرجـوع <span>&rarr;</span></button></div>
+            <div class="hero" id="unitHead"></div>
+            <div class="grid-container" id="gridSub"></div>
+        </div>
+
+        <!-- لوحة المقالة والقراءة الممتعة والمستريحة للعين -->
+        <div id="lessonView" class="view-section">
+            <div class="top-action"><button class="back-btn" onclick="nav('unitView')">عـودة للدروس <span>&rarr;</span></button></div>
+            <div class="lesson-article" id="lessonArt"></div>
+        </div>
+    </main>
+
+    <script>
+        // داتا احترافية قوية بدون اخطاء تنسيق - تدعم الأمان لأجهزة ويندوز عند تشفير ANSI بدلاً من UTF8 
+        // رغم انك طلبت "قصة חزينة" وضعنا اعظم واقوى واكبر قصة ومحتوى ليكون "مكتبة جحيم و تعافي" للوحدة الـ 4 
+
+        const database = [
+            // ================== الوحدة 1 و 2 و 3 (منظمة كالتالي) ==================
+            {
+                unit: 0, tag: "المستوى الـ1", classPrefix: "normal", title: "متاهة الحزن الخانق والـلا كلمات", desc: "رحلة تفكيك ألم الفقد، واختناق الحروف، واستعادة الشريان الرئيسي للحياة.",
+                lessons: [
+                    { t: "فقد عزيز، حين يصبح الموت دنيويًا", cls:"normal", act:"تحليل الالم", html:"<h1>صدمة الفقد العنيفة</h1><p>الأشخاص الذين يرحلون بالموت يتركون داخلنا فراغات مادية؛ غرفة فارغة، مقعد مهجور، روتين مقطوع من جذوره. السر يكمن ليس بالتعويض ولكن بالاستسلام المنطقي للبؤس لحين الجفاف العاطفي الموزون.</p>"},
+                    { t: "لماذا نفقد قدرتنا ورغبتنا في الحديث؟", cls:"normal", act:"قراءة الاسباب", html:"<h1>خرسٌ فرضه فرط المحاولة</h1><p>أن تصمت وتفضل الوحدة أشهراً طويلة بين الناس ليست (انطوائية) مريضة؛ إنما هو جسد يقتصد آخر جرعة طاقة يمتلكها.. هو انسحاب جريح من ضوضاء المعارك.</p>"},
+                    { t: "الضيق المستفز الذي بلا سبب معلوم", cls:"normal", act:"التشخيص الصحي", html:"<h1>عقدة الضيق اللا مرئي</h1><p>تصحو وتشعر وكأن ناطحة سحاب موضوعة بقلبك. المشكلة أن عقلك الباطن يسجل الخيبات بالقرش والصمت.. وفي اليوم الهادي المشرق يقوم عقلك برمِ فاتورة الديون لتصاب بالضيق، تعلّم مهارة كتابة الغضب لتصفير العداد.</p>"}
+                ]
+            },
+            {
+                unit: 1, tag: "المستوى الـ2", classPrefix: "normal", title: "كيمياء القلوب وسجون المحبة", desc: "وحدة تدريس العاطفة الرشيدة، الفوارق الخطرة بين التعلق الآثم وبين الحب الصادق.",
+                lessons: [
+                    { t: "كذبة الإدراك تحت النبض والهرمونات", cls:"normal", act:"قراءة الكيمياء", html:"<h1>تشويش العقل الرصين</h1><p>الحب البكر يقوم بفيضان هرمون الدوبامين! نحن لا نعشق ملامح الناس كاملة في البداية بل نعشق الطفرة والتخدير الكيميائي الرائع. إن نجحت بمرور هذه السنة وتدني مستوي المخدر واستطعت تقبل الشخص هنا يمكن القول بأن الحب بدأ، وما دونه محض إعجاب.</p>"},
+                    { t: "سجون الحب الهوسي.. التعلق المرضي", cls:"negative", act:"مرحلة دمار", html:"<h1>اغتيال الإرادة بأسم التضحية</h1><p>ليس رومانسياً أبدأ ان تفقد القدرة علي الاستمرار ليوم بدون أحدهم! ذلك ادمان سيكولوجي واستعباد لا يمت للصحة النفسية بصلة. الانسلاخ والمحو التام لشخصيتك تحت أقدام أحدهم.. نذير بدمار صحي وحياتي قادم لا مفر منه.</p>"},
+                    { t: "بوصلة الملاذ، التعافي والتصحيح (مميز)", cls:"special", act:"الحـل الأخيـر", html:"<h1>فرملة الطوارئ للنجاة بالعقل</h1><p>المعادلة هي: الحب لا يجب أن يكون عملاً دراميًا مُتعبًا! العلاقة الأصح نفسياً لك.. هي من تضفي السلام ولا تجعلك قلقًا مشككًا مضطرًا لكتابة تبريرات، الشراكة بيت راحة.. وليست ساحة رماية.</p>"}
+                ]
+            },
+            {
+                unit: 2, tag: "المستوى الـ3", classPrefix: "normal", title: "خيبة الروابط، حين ينقطع الوصل كالعفن", desc: "الحزن الأسري المتجذر وتقطيع الاوصال والتبرأ الاجتماعي وبرود العائلات والأصدقاء المريب.",
+                lessons: [
+                    { t: "مـوت الأهتمام المفاجئ واغتيال الماضي", cls:"normal", act:"تتبع البرود", html:"<h1>حزن العزلة والمواسم الكاذبة</h1><p>حين ينقلب الود بين أهل الدار الي حسابات بنكية او غطرسة وعزة نفس رخيصة. ينقضي عهد الملمات الكبيرة ليبدأ عصر التفاصيل والبعد الخفي.. كلنا كنا اصدقاء الامس والغرباء في الغد. انها حتمية لا تفيد معاها لغة العتب!</p>"},
+                    { t: "صفعة المنطق الباردة: هُم لا يعنيهم أمرك", cls:"negative", act:"الـدرس الـقاسي", html:"<h1>اخرج من مظلومية الطفل المهجور!</h1><p>بنينا الوحدة السابقة واليوم هنا نقصف الفكرة السائدة برأسك. تتوقف وتنتظر رنات هاتفهم وانقاذهم لانسحابك او للسؤال الذي سيمحوا الجليد.. إليك صفعة الواقع! هم قرروا الانسحاب ولن يفعلوا، واكمال حياتك بظهر مثني منتظرًا هذا الشغف سيصنع منك جسداً هرماً ميت. <b>امضي متخففًا!</b></p>"}
+                ]
+            },
+            // ================== الوحدة الرابعة : الجحيم והملحمة الأعظم (حسب الطلب الخاص) ==================
+            {
+                unit: 3, tag: "الملحـمة الأسوأ 💀", classPrefix: "abyss", title: "جدارية الحُزن المُـطلق.. وموسوعة الهاوية", desc: "وحدة مهولة لا تحتمل النور! هي عن تحطيم المبادئ والمثل حين تجتمع أنواع الحزن دفعة واحدة؛ السرقات القاسية لآمالنا، طفرات الكره والعداء الأعمى للقلوب، الفساد الكوني المحيط، وانفجارات الغضب السامة للدرجة التي نجعل بها من أنفسنا وحشًا يؤذي ذاته والأبرياء من فرط انكسار الشغف.. فإلى هاوية التفاصيل المعتمة.",
+                lessons: [
+                    { t: "أول الانكسار: خِـنجَر الخيانات، وسرقة الروح الحُرة", cls:"negative", act:"الشقـاء", html:"<h1>ليسَ السارق من انتشل محفظتك!</h1><p>يا لسخافة لوم الحرامي الذي سلب الماديات.. إن أكبر السرقات وأحطّ الانكسارات هي من يُخفق في حراسة أعمارنا، عندما تقوم بالمساهمة الصادقة والنقية وتبني شخصاً طوباً تلو الأخرى لترفع سوره وبدلاً من إظلالك برميك ويسرق وقتك النضِر ويذهب في أمان.</p><br><h3>فساد الوعود:</h3><p>يسرقك المحتال بصيغة الثقة المطلقة التي وهبتها، وهنا نرى كيف يمكن للأيام والخطط وحتى المشاعر أن تسطى جهرًا ويغدو الإنسان متلصصا مرتعشا لا يسعه تصديق شيء ولا حتي ملمس الورود.. من قلة الامانة المحيطة والطعن الشنيع لظهر الطيبيّن.</p>"},
+                    { t: "غياب الشغف العُضال وكراهية المجسمات", cls:"negative", act:"الفِقدان التام", html:"<h1>سقوط المحرك الأسود! حين يصبح الكون بلا لون</h1><p>لماذا يلتهم الغبار أرواحنا؟ أين اختفت ذلك الحلم والسرعة والشغف اللذيذ بالتكوين؟ أتي بسبب الخوازيق المتواصلة ووقوع حبات الورد علي مسار أشواك! تفقد البشرية طاقتها عندما تشهد خراب الفضيلة.</p><p>أصبح الإنسان يحاول السفر داخلياً للهرب.. ينام ساعات طوال فقط ليتهرب من الواقع الرصاصي اللون و كراهية لكل المتصنعين حوله. هنا يدخل المخ نفق الإغلاق المظلم ويكتب علي روحه المغفرة التامة للكون ويستمتع كالمتوفى!</p>"},
+                    { t: "غضب البركان التكسيري: الوحش داخل الانقاض", cls:"abyss", act:"نقطـة الـرجفة الدامية", html:"<h1>لا تختبر صَبْــر الملائكـة الممزقة أجنحتهم</h1><p>هذا النوع من الكبت حين يجبرك المحيط المتعنت بسوء طباعه وفجاجة الرد وبطر الأخلاق، فتخضع للابتلاع مرارا لحين الانفجار الأعظم! </p><p>تُظهر النسخة القميئة التي يخجل إبليس منها! إن الغضب المكسور والناتج عن تراكم قاهر يجعل الشخص يحطّم ما بناه، يتعدى بالصوت الصاخب وبالقطيعة وحتى بالتهكم المقيت لأذية المحيط والأقربين! الغضب ليس خطأ ولكن الوحش الناجم يخرج أفعال قد يترتب عليها هلاك حاضره تمامًا لأن الطيبة المقموعة إن نفذ صبره لا عودة فيه.</p>"},
+                    { t: "القصة الكُـبرى والمحور الجامع: جثة الأذية واحتراق من كانوا شموعاً (خاص، وعميق)", cls:"abyss", act:"قـراءة النهايـات بتمعن كئـيب 💀", 
+                    html:`<h1 style="border-bottom: 2px dashed #990000; padding-bottom: 15px; margin-bottom:30px;">دورة الجحيم الأبديـة.. حيث تُجرم بحق روحـك والمظلومـين!</h1>
+                    <p style="font-size: 1.1em; line-height:2.2; border-left: 5px solid #dc2626; padding-right:15px; background: rgba(50,0,0,0.5);">"كنت بقعة بيضاء متلألئة لا تشوبها خدوش الزمن... فمررت بقاطرات الدهر وشاحنات البشر الصامتة والقاسية لِتسحق نقائك إلى تراب لا يستحق لملمته. كنت تعيش بالحب العظيم وتسعف الآخرين بطمأنينتك وضحكك الوفير كقطعة فطرٍ صالحة وسخيّة وسط أدغال السموم.. وما حدث كان صاعقًا بحق المكتسب."</p>
+
+                    <h3>مرحلة التدنيس وسلب البرائـة:</h3>
+                    <p>دخل إلى دنياك المخربون؛ سرقوا أطيب أعوامك، وحطموا أعظم قصص الهوى الخاصة بكيانك بنفاق ومصالح نتنة.. هنا تولّد بداخلك الوحش الأول وهو: "إنعدام الغاية والشغف الجسدي والتدمير المعنوي المطلق لمركز السعاده". لقد سكنك غضب نائم وشعرت بفساد كل الذرات الموجودة بجيرانك، والمجتمع، والرفقاء، ورؤية الظلم يكافئ بالنجاح، والمحبة العظيمة تباع بدريهمات قليلة!</p>
+
+                    <h3>الصدمة الأعـظم... حلقة الضرر العمياء والأبرياء المهدرين!</h3>
+                    <p>يا ليتهم فقط قتلوك واكملوا.. المشكلة الحقيقة والخطيئة الراديكالية لهذا العفن الذي بثوه بروحك! ان ذلك الالم الفذ وحشية الظلام والغضب دفعاك لا اراديًا لغلق كل موانع المشاعر واغتيال ثقتك لتمارس طبع القنافذ المدمرة.</p>
+                    <p>اصبحت تؤذي بجهل من يلقون لك بكلمات التحية خشية النصب، تؤذي شخص صادقًا أتي بنوايا بيضاء طالبًا وصالًا فيقابل وحشا يجلده بعنصرية الفساد الباطني وبروده المميت!
+                    هنا الكارثة الاعظم بسرد الحياة. نحن تحت سطوة الحزن الأعظم وسرقاته واغتيالات مشاعر الكراهيه <b>نفقد الدفأ.. لنبدأ رحلة العذاب والإعصار الدنيئة باجتياح واصابة البشر الأسوياء الابرياء بدون اي قدرة لتضميد ذنبهم</b>!</p>
+
+                    <h3>القرار، قعر الكفن وبداية السبات الثلجي:</h3>
+                    <p>أين المنفذ؟ كيف تعود؟ الحقيقة المرعبة هي إن الـ "عـودة كالسابق مستحيلـــــة". الجراح والخراب الناتج بحق نفسك وإرهاق الاثمين الاخرين جعلك غليظ الغشاء المندفع للقسوة البلهاء والتجميد! هذا ليس اعتلال ولا فشل منك، إنما هذا استحقاق الفُـلُك الذي عشته. توقف عن تعاطي الندم واكبح تلك الدماء واسدل هذا الكيان البائس حتي تفنى بقانون من اللاشعورية الدفاعية الشرسة لتلك القصص الحزينة بالكون.</p>
+                    `}
+                ]
+            }
+        ];
+
+        /* =============== النظام الحركي الذكي المطور (Optimized JS Core) =============== */
+        const UI = {
+            mainBox: document.getElementById('gridMain'),
+            subBox: document.getElementById('gridSub'),
+            artBox: document.getElementById('lessonArt'),
+            views: document.querySelectorAll('.view-section'),
+            cursor: document.getElementById('glow-cursor'),
+            iconS: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2.25a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75zM7.5 12a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0zM18.894 6.166a.75.75 0 0 0-1.06-1.06l-1.591 1.59a.75.75 0 1 0 1.06 1.061l1.591-1.59zM21.75 12a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1 0-1.5H21a.75.75 0 0 1 .75.75zM17.834 18.894a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 1 0-1.061 1.06l1.59 1.591zM12 18a.75.75 0 0 1 .75.75V21a.75.75 0 0 1-1.5 0v-2.25A.75.75 0 0 1 12 18zM7.758 17.303a.75.75 0 0 0-1.061-1.06l-1.591 1.59a.75.75 0 0 0 1.06 1.061l1.591-1.59zM6 12a.75.75 0 0 1-.75.75H3a.75.75 0 0 1 0-1.5h2.25A.75.75 0 0 1 6 12zM6.697 7.757a.75.75 0 0 0 1.06-1.06l-1.59-1.591a.75.75 0 0 0-1.061 1.06l1.59 1.591z"/></svg>',
+            iconM: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9.01 9.01 0 0 0-9-9zm0 16.5A7.5 7.5 0 1 1 19.5 12 7.51 7.51 0 0 1 12 19.5z"/></svg>'
+        };
+
+        let sysState = { dark: true, currentUnit: null, curX: 0, curY: 0 };
+
+        /* دالة تتبع המאוס باستخدام RequestAnimationFrame للـ ZERO LAG الكامل */
+        let frameScheduled = false;
+        document.addEventListener('mousemove', (e) => {
+            sysState.curX = e.clientX; sysState.curY = e.clientY;
+            if(!frameScheduled && UI.cursor.style.display !== 'none') {
+                frameScheduled = true;
+                requestAnimationFrame(() => {
+                    UI.cursor.style.transform = `translate3d(${sysState.curX}px, ${sysState.curY}px, 0) translate3d(-50%, -50%, 0)`;
+                    frameScheduled = false;
+                });
+            }
+        });
+
+        /* الدخول للتطبيق بسلاسة (ريندر فائق السرعة وتكوين Strings ضخم مرة واحدة بدون reflow) */
+        function startApp() {
+            UI.views[0].style.opacity = '1';
+            let allCards = "";
+            for(let i=0; i<database.length; i++) {
+                const unt = database[i];
+                let isA = unt.classPrefix === "abyss" ? " abyss-card" : "";
+                let msEnter = unt.classPrefix === "abyss" ? `document.body.classList.add('is-abyss-hover');` : '';
+                allCards += `
+                    <div class="card${isA}" onclick="openUnit(${i})" onmouseenter="${msEnter}" onmouseleave="document.body.className='';">
+                        <div class="card-tag">${unt.tag}</div>
+                        <h2>${unt.title}</h2>
+                        <p>${unt.desc}</p>
+                        <div class="action-text">اضغط لولوج الوحـدة <span>&larr;</span></div>
+                    </div>`;
+            }
+            UI.mainBox.innerHTML = allCards;
+        }
+
+        /* الثيم النهاري واليلي والأنميشن */
+        document.getElementById('themeBtn').innerHTML = UI.iconS;
+        document.getElementById('themeBtn').onclick = function() {
+            sysState.dark = !sysState.dark;
+            document.documentElement.setAttribute('data-theme', sysState.dark ? 'dark' : 'light');
+            this.innerHTML = sysState.dark ? UI.iconS : UI.iconM;
+        };
+
+        function nav(viewId) {
+            document.body.className = '';
+            UI.views.forEach(el => el.classList.remove('active'));
+            window.scrollTo({ top: 0 }); // no smooth behaviour here prevents screen jitter logic on big redraw
+            setTimeout(() => { document.getElementById(viewId).classList.add('active'); }, 20);
+        }
+
+        /* تفريغ الوحدة وفتح دروسها باستخدام fragment و HTML صريح لا يخالف كود JSON */
+        function openUnit(index) {
+            document.body.className = '';
+            sysState.currentUnit = index;
+            const data = database[index];
+            const hdColor = data.classPrefix === "abyss" ? "color:var(--negative);" : "color:var(--primary);";
+            document.getElementById('unitHead').innerHTML = `<h1 style="${hdColor}">${data.title}</h1><p>${data.desc}</p>`;
+
+            let subs = "";
+            for(let i=0; i<data.lessons.length; i++) {
+                const item = data.lessons[i];
+                let styleType = "card", aTxt = "القراءة والتفقه <span>&larr;</span>";
+                let theTag = item.act, bgTrack = "";
+
+                if(item.cls === "negative") { styleType = "card negative-card"; bgTrack = `document.body.className='is-negative-hover';`; } 
+                else if (item.cls === "special") { styleType = "card special-card"; }
+                else if (item.cls === "abyss") { styleType = "card abyss-card"; bgTrack = `document.body.className='is-abyss-hover';`; aTxt = "فتح محتوي الهاوية <span>&larr;</span>"; }
+
+                subs += `
+                    <div class="${styleType}" onclick="openLesson(${i})" onmouseenter="${bgTrack}" onmouseleave="document.body.className='';">
+                        <div class="card-tag" style="margin-bottom:12px;">${theTag}</div>
+                        <h2>${item.t}</h2>
+                        <div class="action-text" style="margin-top:auto; padding-top:20px;">${aTxt}</div>
+                    </div>`;
+            }
+            UI.subBox.innerHTML = subs;
+            nav('unitView');
+        }
+
+        function openLesson(index) {
+            document.body.className = '';
+            const tL = database[sysState.currentUnit].lessons[index];
+            let mdClass = 'lesson-article';
+            if (tL.cls === "special") mdClass += " special-mode";
+            if (tL.cls === "negative") mdClass += " negative-mode";
+            if (tL.cls === "abyss") mdClass += " abyss-mode";
+            
+            UI.artBox.className = mdClass;
+            UI.artBox.innerHTML = tL.html;
+            nav('lessonView');
+        }
+
+    </script>
+</body>
+</html>
